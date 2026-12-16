@@ -15,7 +15,7 @@ export const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b 
 // the colour grade turns daylight into moonlight with this tint (anything brighter than 1.0 keeps glowing)
 export const NIGHT_TINT = new THREE.Vector3(0.16, 0.2, 0.32)
 
-/** the 20 s reel timeline: aerial golden hour -> walk -> sunset -> blue hour -> night -> fireflies write "For You Sree" */
+/** the 20 s reel timeline: aerial golden hour -> walk -> sunset -> blue hour -> night -> fireflies write "for you" and "Sree" */
 export const DUR = 20
 export function todAt(t) {
   return { dusk: sm(5.5, 9.5, t) * (1 - sm(10.5, 13.5, t)), night: sm(10, 14, t), bloom: Math.max(0, t - 12.8) }

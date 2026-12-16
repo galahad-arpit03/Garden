@@ -34,7 +34,8 @@ float star = step(0.9965, hash(floor(dir * 320.0)));
 float moon = smoothstep(0.99955, 0.99962, dot(dir, uMoon));
 sky += star * 4.0 + moon * moonColour;` },
   { file: 'fireflies.js', t0: 14.2, t1: 17.6, code: `// fireflies fly in and write it in the air
-const pts = sampleText("For You\\nSree", "220px Great Vibes");
+const pts = sampleText("for you", "220px Great Vibes");
+const her = sampleText("Sree", "220px Great Vibes");
 pts.forEach((p, i) => firefly[i].target = p);
 hearts.forEach(h => h.points = heartCurve(64));
 // shader: wander -> curl -> land, leaving a trail
