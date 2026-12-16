@@ -6,7 +6,7 @@ A 20-second 3D reel made **entirely with code**: React + Three.js (React Three F
 - Golden hour turns into sunset, then a blue night with stars and a rising moon.
 - 950 real flowers (rose, peony, tulip, ranunculus, marigold, lotus, lavender, mogra) each turn into a **glowing night twin**.
 - 200,000 blades of grass grow in tufts.
-- At the end the **fireflies fly in and write "for you"** in the air, with little glowing hearts.
+- At the end the **fireflies fly in and write "For You Sree"** in the air, with little glowing hearts.
 
 **Live:** https://galahad-arpit03.github.io/Garden/?reel&code
 
@@ -33,7 +33,7 @@ Add `&q=medium` or `&q=low` to the link if your laptop is slow, for example `htt
 ## Make it yours ✏️
 | What to change | Where |
 |---|---|
-| The words the fireflies write | `src/night/FireflyHearts.jsx`, `text = 'for you'` (try her name!) |
+| The words the fireflies write | `src/night/FireflyHearts.jsx`, `text = 'For You\nSree'` (one line per `\n`) |
 | The POV text at the start | `src/night/Reel.jsx`, `ReelOverlay` |
 | Day/night timing, colours | `src/night/tod.js` (`todAt`) |
 | The camera move (spiral, orbits) | `src/night/Reel.jsx`, `camPose` |
@@ -55,7 +55,7 @@ You get `her_garden_reel.mp4` (1080×1920, 30 fps).
   - `tod.js`: time of day
   - `DayNightFlowers.jsx`: the day flowers and their night twins
   - `RealGrass.jsx`: the grass
-  - `FireflyHearts.jsx`: the fireflies, hearts and "for you"
+  - `FireflyHearts.jsx`: the fireflies, hearts and "For You Sree"
   - `NightGrade.jsx`: the moonlight colour grade
   - `CodeEditor.jsx`: the typing code
 - `src/world/`, `src/garden/`: the valley (terrain, sky, sprites, photo flowers)

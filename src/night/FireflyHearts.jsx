@@ -6,13 +6,13 @@ import { tod, reel, DUR, CODE } from './tod'
 import { camPose } from './Reel'
 
 const GHOSTS = 5                   // trail copies: each firefly leaves a short light streak while it flies (TouchDesigner feedback look)
-const MAX_TEXT = 6500, HEART_PTS = 64
+const MAX_TEXT = 9500, HEART_PTS = 64
 // small hearts around the words: [right, up, depth (m from the camera), size (m), order]
 const HEARTS = [[-1.25, 2.9, 6.6, 0.3, 0], [0.55, 3.55, 7.4, 0.32, 1], [-1.55, 0.55, 6.2, 0.24, 2], [1.5, 0.75, 6.6, 0.26, 3],
   [0.15, 3.9, 8.2, 0.24, 4], [-0.6, 0.0, 5.6, 0.19, 5], [0.9, 0.1, 5.9, 0.2, 6], [-2.0, 1.9, 7.8, 0.22, 7]]
 
-/** at night the fireflies gather: small glowing hearts float up, then the words "for you" are written in the air */
-export default function FireflyHearts({ text = 'for you' }) {
+/** at night the fireflies gather: small glowing hearts float up, then the words are written in the air (one line per '\n') */
+export default function FireflyHearts({ text = 'For You\nSree' }) {
   const { points, geo } = useMemo(() => {
     const N = (MAX_TEXT + HEARTS.length * HEART_PTS) * GHOSTS
     const g = new THREE.BufferGeometry()
@@ -74,21 +74,27 @@ export default function FireflyHearts({ text = 'for you' }) {
       const F = camPose(DUR, E, L)
       const R = new THREE.Vector3(-F.z, 0, F.x), U = new THREE.Vector3(0, 1, 0)
       points.material.uniforms.uR.value.copy(R)
-      const C = E.clone().addScaledVector(F, 7).addScaledVector(U, CODE ? 1.5 : 1.75)
+      const C = E.clone().addScaledVector(F, 7).addScaledVector(U, (CODE ? 1.5 : 1.75) + (text.split('\n').length - 1) * 0.3)
       // sample the words from a canvas
-      const cv = document.createElement('canvas'); cv.width = 1400; cv.height = 420
+      const lines = text.split('\n'), LH = 225, CX = 900
+      const cv = document.createElement('canvas'); cv.width = 1800; cv.height = 420 + (lines.length - 1) * LH
       const cx = cv.getContext('2d')
       cx.font = '220px "Great Vibes"'; cx.textAlign = 'center'; cx.textBaseline = 'alphabetic'; cx.fillStyle = '#fff'
-      cx.fillText(text, 700, 280)
-      const w = cx.measureText(text).width, scale = 2.9 / w
+      lines.forEach((l, i) => cx.fillText(l, CX, 280 + i * LH))
+      const ws = lines.map((l) => cx.measureText(l).width)
+      const scale = 2.9 / Math.max(...ws), CY = 215 + (lines.length - 1) * LH / 2     // widest line is 2.9 m; the block is centred
       const img = cx.getImageData(0, 0, cv.width, cv.height).data
       const Rn = rng(2024), pts = []
       for (let y = 0; y < cv.height; y += 3) for (let x = 0; x < cv.width; x += 3) if (img[(y * cv.width + x) * 4 + 3] > 140) pts.push([x + (Rn() - 0.5) * 1.8, y + (Rn() - 0.5) * 1.8])
       while (pts.length > MAX_TEXT) pts.splice(Math.floor(Rn() * pts.length), 1)
+      // each line is written left to right, one after the other, all within 14.9 s .. 16.5 s (so the last ones land before 20 s)
+      const total = ws.reduce((a, b) => a + b, 0), WRITE = 1.6, starts = []
+      ws.reduce((t, wl) => (starts.push(t), t + (wl / total) * WRITE), 14.9)
       const items = []     // [center, offset, kind, gatherStart, riseStart]
       for (const [x, y] of pts) {
-        const off = new THREE.Vector3().addScaledVector(R, (x - 700) * scale).addScaledVector(U, -(y - 215) * scale)
-        items.push([C, off, 0, 15.2 + ((x - 700 + w / 2) / w) * 1.9 + Rn() * 0.35, 99])     // written left to right
+        const li = Math.min(lines.length - 1, Math.max(0, Math.round((y - 215) / LH))), wl = ws[li]
+        const off = new THREE.Vector3().addScaledVector(R, (x - CX) * scale).addScaledVector(U, -(y - CY) * scale)
+        items.push([C, off, 0, starts[li] + Math.min(1, Math.max(0, (x - CX + wl / 2) / wl)) * (wl / total) * WRITE + Rn() * 0.35, 99])
       }
       for (const [r, u, d, sz, ord] of HEARTS) {
         const hc = E.clone().addScaledVector(F, d).addScaledVector(R, r).addScaledVector(U, CODE ? u * 0.78 : u)
